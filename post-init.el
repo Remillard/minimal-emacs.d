@@ -937,6 +937,26 @@ over custom backends."
 (load-library "matlab-autoload")
 
 ;;
+;; WaveDrom timing diagrams (.wjson). Requires wavedrom-cli on PATH.
+;;
+(use-package wavedrom-mode
+  :ensure t
+  :mode ("\\.wjson\\'" . wavedrom-mode)
+  :custom
+  (wavedrom-output-format "svg")
+  (wavedrom-output-directory nil))   ; nil = write next to the .wjson file
+
+;; SVGs that leave text fill unset (e.g. WaveDrom output) inherit the theme
+;; foreground in Emacs 29+, which is unreadable on a dark theme.  Render SVG
+;; image buffers black-on-white, as a browser would.
+(defun my-svg-image-light-face ()
+  "Render SVGs with black text on white, like a browser."
+  (when (and buffer-file-name
+             (string-match-p "\\.svg\\'" buffer-file-name))
+    (face-remap-add-relative 'default :foreground "black" :background "white")))
+(add-hook 'image-mode-hook #'my-svg-image-light-face)
+
+;;
 ;; Python
 ;;
 (use-package blacken
