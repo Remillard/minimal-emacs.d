@@ -80,12 +80,24 @@
   (when (treesit-language-available-p 'systemverilog)
     (setf (alist-get 'verilog-mode major-mode-remap-alist) 'verilog-ts-mode))
   :config
+  ;; The parent verilog-mode-map binds these to electric-verilog-* commands
+  ;; that reindent the line with verilog-mode's regex engine, which disagrees
+  ;; with the tree-sitter rules (e.g. `;' snapping lines to column 0).  Plain
+  ;; insertion leaves indentation to TAB and electric-indent-mode (treesit).
+  (keymap-set verilog-ts-mode-map ";"   #'self-insert-command)
+  (keymap-set verilog-ts-mode-map ":"   #'self-insert-command)
+  (keymap-set verilog-ts-mode-map "`"   #'self-insert-command)
+  (keymap-set verilog-ts-mode-map "RET" #'newline)
+  ;; verilog-ts-mode-map rebinds C-c TAB but not C-c =, which falls through to
+  ;; verilog-mode's verilog-pretty-expr and its regex indenter.
+  (keymap-set verilog-ts-mode-map "C-c =" #'verilog-ts-pretty-expr)
   (advice-add 'verilog-ts--node-identifier-name :around
               #'my-verilog--node-identifier-name))
 
 ;; xref and capf are left to eglot.  imenu is omitted because it would
 ;; replace verilog-ts-mode's tree-sitter index; block-end-comments and
-;; time-stamp because they rewrite the buffer on save.
+;; time-stamp because they rewrite the buffer on save; hideshow because its
+;; C-<tab> binding shadows the global yas-expand.
 (use-package verilog-ext
   :ensure t
   :defer t
@@ -96,7 +108,6 @@
           hierarchy
           navigation
           which-func
-          hideshow
           ports
           typedefs))
   :config
