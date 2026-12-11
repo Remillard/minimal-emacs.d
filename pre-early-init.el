@@ -24,6 +24,15 @@
 (setq package-user-dir (expand-file-name "elpa" minimal-emacs-var-dir))
 (setq user-emacs-directory minimal-emacs-var-dir)
 
+;; Point the native-comp cache at var/eln-cache now. Emacs only redirects it
+;; after early-init finishes, so files loaded during early-init (cus-edit,
+;; wid-edit, pp, ...) were looked up in the old location, never found, and
+;; recompiled into var/eln-cache on every startup.
+(when (fboundp 'startup-redirect-eln-cache)
+  (startup-redirect-eln-cache
+   (convert-standard-filename
+    (expand-file-name "eln-cache/" minimal-emacs-var-dir))))
+
 ;; By default, minimal-emacs-package-initialize-and-refresh is set to t, which
 ;; makes minimal-emacs.d call the built-in package manager. Since Elpaca will
 ;; replace the package manager, there is no need to call it.
@@ -46,3 +55,8 @@
 (when (eq system-type 'windows-nt)
   (setq w32-get-true-file-attributes nil      ; Decrease file IO workload
         w32-pipe-buffer-size (* 128 1024)))   ; Read more at a time
+
+;;
+;; Mac option only for no titlebar.
+;;
+;;(add-to-list 'default-frame-alist '(undecorated . t))
